@@ -1,0 +1,12 @@
+{
+  "name": "hris-manager-dashboard",
+  "version": "1.0.0",
+  "description": "HRIS Manager Dashboard - Team Availability Timeline",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Static HTML - no build needed'"
+  },
+  "keywords": ["hris", "dashboard", "hr"],
+  "author": "",
+  "license": "MIT"
+}

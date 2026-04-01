@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HRIS — Manager Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F5F3EE;
+      --surface: #FFFFFF;
+      --surface-2: #F9F7F4;
+      --border: #E8E4DC;
+      --border-strong: #D4CFC5;
+      --text-primary: #1C1A17;
+      --text-secondary: #6B6560;
+      --text-muted: #9C9690;
+      --accent: #2D5A3D;
+      --accent-light: #E8F0EB;
+      --accent-mid: #4A8C61;
+      --amber: #C4701A;
+      --amber-light: #FDF0E3;
+      --red: #B53A2F;
+      --red-light: #FCF0EE;
+      --blue: #1E4D7B;
+      --blue-light: #EBF2FA;
+      --purple: #5A3E8C;
+      --purple-light: #F0ECF8;
+      --sidebar-w: 240px;
+      --header-h: 60px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── SIDEBAR ─────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-mark svg { width: 16px; height: 16px; }
+
+    .logo-text {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .sidebar-section {
+      padding: 16px 12px 8px;
+    }
+
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      text-decoration: none;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover { background: var(--surface-2); color: var(--text-primary); }
+
+    .nav-item.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .nav-item .icon {
+      width: 18px; height: 18px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .icon { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { font-size: 11px; color: var(--text-muted); }
+
+    /* ── MAIN LAYOUT ─────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .topbar-date {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text-primary); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: #234830; }
+
+    .content {
+      padding: 24px 28px;
+      flex: 1;
+    }
+
+    /* ── STAT CARDS ──────────────────────────────── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.8px;
+      color: var(--text-primary);
+      font-family: 'DM Mono', monospace;
+      line-height: 1;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .stat-sub.up { color: var(--accent-mid); }
+    .stat-sub.warn { color: var(--amber); }
+    .stat-sub.danger { color: var(--red); }
+
+    /* ── GRID LAYOUT ─────────────────────────────── */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .panel-body { padding: 0; }
+
+    /* ── TIMELINE ────────────────────────────────── */
+    .timeline-container { overflow-x: auto; }
+
+    .timeline-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    .timeline-header-row th {
+      padding: 10px 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.3px;
+    }
+
+    .timeline-header-row th:first-child {
+      text-align: left;
+      padding-left: 20px;
+      width: 160px;
+    }
+
+    .day-header {
+      position: relative;
+    }
+
+    .day-header.today .day-label {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .day-label { display: block; font-size: 11px; }
+    .day-date { display: block; font-size: 10px; color: var(--text-muted); margin-top: 1px; font-family: 'DM Mono', monospace; }
+
+    .day-header.today .day-date { color: var(--accent); }
+
+    .timeline-row {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .timeline-row:last-child { border-bottom: none; }
+    .timeline-row:hover { background: var(--surface-2); }
+
+    .member-cell {
+      padding: 12px 20px;
+      width: 160px;
+      vertical-align: middle;
+    }
+
+    .member-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-avatar {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .member-name { font-size: 13px; font-weight: 500; }
+    .member-role { font-size: 11px; color: var(--text-muted); }
+
+    .day-cell {
+      text-align: center;
+      padding: 10px 4px;
+      vertical-align: middle;
+    }
+
+    .day-block {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80%;
+      max-width: 100px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: default;
+      transition: transform 0.1s;
+      position: relative;
+    }
+
+    .day-block:hover { transform: scale(1.05); z-index: 1; }
+
+    .block-present {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid #C4DACB;
+    }
+
+    .block-leave {
+      background: var(--amber-light);
+      color: var(--amber);
+      border: 1px solid #EED5B0;
+    }
+
+    .block-wfh {
+      background: var(--blue-light);
+      color: var(--blue);
+      border: 1px solid #C0D8EF;
+    }
+
+    .block-absent {
+      background: var(--red-light);
+      color: var(--red);
+      border: 1px solid #EEC9C5;
+    }
+
+    .block-empty {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .block-weekend {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      font-size: 9px;
+    }
+
+    .today-col { background: rgba(45, 90, 61, 0.03); }
+
+    /* ── LEGEND ──────────────────────────────────── */
+    .timeline-legend {
+      display: flex;
+      gap: 16px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 2px;
+    }
+
+    /* ── APPROVALS ───────────────────────────────── */
+    .approval-list { }
+
+    .approval-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .approval-item:last-child { border-bottom: none; }
+
+    .approval-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .approval-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .approval-name { font-size: 13px; font-weight: 500; line-height: 1.2; }
+    .approval-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .approval-type { margin-left: auto; }
+
+    .tag {
+      display: inline-flex;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-leave { background: var(--amber-light); color: var(--amber); }
+    .tag-sick { background: var(--red-light); color: var(--red); }
+    .tag-wfh { background: var(--blue-light); color: var(--blue); }
+    .tag-comp { background: var(--purple-light); color: var(--purple); }
+
+    .approval-range {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .approval-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-approve {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: none;
+      background: var(--accent);
+      color: white;
+      transition: all 0.15s;
+    }
+
+    .btn-approve:hover { background: #234830; }
+
+    .btn-decline {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .btn-decline:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
+
+    .btn-view {
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .btn-view:hover { background: var(--surface-2); }
+
+    /* ── BOTTOM PANELS ───────────────────────────── */
+    .bottom-row {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ── RECRUITMENT ─────────────────────────────── */
+    .recruit-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .recruit-item:last-child { border-bottom: none; }
+
+    .recruit-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .recruit-title { font-size: 13px; font-weight: 500; }
+    .recruit-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .recruit-right { margin-left: auto; text-align: right; }
+    .recruit-count { font-size: 18px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text-primary); }
+    .recruit-stage { font-size: 10px; color: var(--text-muted); }
+
+    /* ── ALERTS ──────────────────────────────────── */
+    .alert-item {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-item:last-child { border-bottom: none; }
+
+    .alert-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .dot-warn { background: var(--amber); }
+    .dot-danger { background: var(--red); }
+    .dot-info { background: var(--blue); }
+
+    .alert-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+    .alert-text strong { color: var(--text-primary); font-weight: 500; }
+    .alert-time { font-size: 10.5px; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+
+    /* ── TOAST ───────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s;
+      z-index: 999;
+      pointer-events: none;
+      max-width: 280px;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── TOOLTIP ─────────────────────────────────── */
+    .tooltip-wrap { position: relative; display: inline-flex; }
+
+    .tooltip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: white;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 200;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .tooltip-wrap:hover .tooltip { opacity: 1; }
+
+    /* ── HEADER WEEK NAV ─────────────────────────── */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .week-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: 'DM Mono', monospace;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .week-btn {
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      transition: all 0.1s;
+    }
+
+    .week-btn:hover { background: var(--surface-2); color: var(--text-primary); }
+
+    /* ── COVERAGE BAR ────────────────────────────── */
+    .coverage-row {
+      display: flex;
+      gap: 4px;
+      padding: 8px 20px 12px;
+    }
+
+    .coverage-day {
+      flex: 1;
+      text-align: center;
+    }
+
+    .coverage-bar-wrap {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .coverage-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .cov-high { background: var(--accent-mid); }
+    .cov-mid { background: var(--amber); }
+    .cov-low { background: var(--red); }
+
+    .coverage-pct {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── APPROVED BADGE ──────────────────────────── */
+    .approved-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--accent-light);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      border: 1px solid #C4DACB;
+    }
+
+    .declined-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--red-light);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--red);
+      border: 1px solid #EEC9C5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in { animation: fadeIn 0.2s ease forwards; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none">
+        <rect x="1" y="1" width="6" height="6" rx="1.5" fill="white" opacity="0.9"/>
+        <rect x="9" y="1" width="6" height="6" rx="1.5" fill="white" opacity="0.6"/>
+        <rect x="1" y="9" width="6" height="6" rx="1.5" fill="white" opacity="0.6"/>
+        <rect x="9" y="9" width="6" height="6" rx="1.5" fill="white" opacity="0.3"/>
+      </svg>
+    </div>
+    <span class="logo-text">HR<span>IS</span></span>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Overview</div>
+    <a class="nav-item active" href="#">
+      <svg class="icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="2" width="6" height="6" rx="1.5"/>
+        <rect x="10" y="2" width="6" height="6" rx="1.5"/>
+        <rect x="2" y="10" width="6" height="6" rx="1.5"/>
+        <rect x="10" y="10" width="6" height="6" rx="1.5"/>
+      </svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="9" cy="6" r="3"/>
+        <path d="M3 15c0-3.314 2.686-6 6-6s6 2.686 6 6"/>
+      </svg>
+      My Team
+      <span class="nav-badge">8</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="3" width="14" height="13" rx="2"/>
+        <path d="M6 2v2M12 2v2M2 8h14"/>
+      </svg>
+      Leave Calendar
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Approvals</div>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 2L11.5 7H16L12.5 10.5L14 15L9 12L4 15L5.5 10.5L2 7H6.5L9 2Z"/>
+      </svg>
+      Pending
+      <span class="nav-badge">3</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 10l4 4 8-8"/>
+      </svg>
+      Approved
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Hiring</div>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="9" cy="6" r="3"/>
+        <path d="M3 15c0-3.314 2.686-6 6-6s6 2.686 6 6"/>
+        <path d="M14 8v4M12 10h4"/>
+      </svg>
+      Open Roles
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">RK</div>
+      <div class="user-info">
+        <div class="user-name">Rajan Kumar</div>
+        <div class="user-role">Engineering Manager</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="topbar-title">Manager Dashboard</div>
+      <div class="topbar-date" id="currentDate"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="showToast('Syncing team data...')">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M14 8A6 6 0 1 1 8 2"/>
+          <path d="M14 2v4h-4"/>
+        </svg>
+        Sync
+      </button>
+      <button class="btn btn-primary" onclick="showToast('Leave request form opened')">
+        + New Request
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- STAT CARDS -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label">Team Size</div>
+        <div class="stat-value">8</div>
+        <div class="stat-sub">Direct reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Present Today</div>
+        <div class="stat-value" id="presentCount">—</div>
+        <div class="stat-sub up" id="presentSub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">On Leave</div>
+        <div class="stat-value" id="leaveCount">—</div>
+        <div class="stat-sub warn" id="leaveSub"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Approvals</div>
+        <div class="stat-value">3</div>
+        <div class="stat-sub warn">Needs your action</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="dashboard-grid">
+
+      <!-- TIMELINE PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--accent)">
+            <rect x="1" y="2" width="14" height="13" rx="2"/>
+            <path d="M5 1v2M11 1v2M1 7h14"/>
+          </svg>
+          <span class="panel-title">Team Availability</span>
+          <div class="week-nav">
+            <button class="week-btn" onclick="changeWeek(-1)">&#8592;</button>
+            <span class="week-label" id="weekLabel"></span>
+            <button class="week-btn" onclick="changeWeek(1)">&#8594;</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="timeline-container">
+            <table class="timeline-table" id="timelineTable">
+              <thead>
+                <tr class="timeline-header-row" id="timelineHeader"></tr>
+              </thead>
+              <tbody id="timelineBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Coverage bars -->
+          <div class="coverage-row" id="coverageRow"></div>
+
+          <!-- Legend -->
+          <div class="timeline-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--accent-mid)"></div>
+              Office
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#378ADD"></div>
+              WFH
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--amber)"></div>
+              Leave
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--red)"></div>
+              Absent
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--border-strong)"></div>
+              Weekend
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPROVALS PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--amber)">
+            <path d="M8 1L10 6H15L11 9.5L12.5 14L8 11L3.5 14L5 9.5L1 6H6L8 1Z"/>
+          </svg>
+          <span class="panel-title">Pending Approvals</span>
+          <span class="panel-sub">Direct reports only</span>
+        </div>
+        <div class="approval-list" id="approvalList"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+
+      <!-- OPEN ROLES -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--blue)">
+            <circle cx="6" cy="5" r="3"/>
+            <path d="M2 14c0-2.761 1.79-5 4-5"/>
+            <path d="M11 10v4M9 12h4"/>
+          </svg>
+          <span class="panel-title">Open Roles — My Team</span>
+          <span class="panel-sub">3 active</span>
+        </div>
+        <div>
+          <div class="recruit-item">
+            <div class="recruit-icon">⚙️</div>
+            <div>
+              <div class="recruit-title">Senior Backend Engineer</div>
+              <div class="recruit-sub">Posted 18 days ago · JD-2024-041</div>
+            </div>
+            <div class="recruit-right">
+              <div class="recruit-count">12</div>
+              <div class="recruit-stage">applicants</div>
+            </div>
+          </div>
+          <div class="recruit-item">
+            <div class="recruit-icon">🎨</div>
+            <div>
+              <div class="recruit-title">Product Designer</div>
+              <div class="recruit-sub">Posted 7 days ago · JD-2024-044</div>
+            </div>
+            <div class="recruit-right">
+              <div class="recruit-count">5</div>
+              <div class="recruit-stage">applicants</div>
+            </div>
+          </div>
+          <div class="recruit-item">
+            <div class="recruit-icon">🔍</div>
+            <div>
+              <div class="recruit-title">QA Engineer</div>
+              <div class="recruit-sub">Posted 3 days ago · JD-2024-047</div>
+            </div>
+            <div class="recruit-right">
+              <div class="recruit-count">2</div>
+              <div class="recruit-stage">applicants</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--red)">
+            <path d="M8 2L14 13H2L8 2Z"/>
+            <path d="M8 6v4M8 11.5v.5"/>
+          </svg>
+          <span class="panel-title">Team Alerts</span>
+          <span class="panel-sub">This week</span>
+        </div>
+        <div>
+          <div class="alert-item">
+            <div class="alert-dot dot-danger"></div>
+            <div>
+              <div class="alert-text"><strong>Arjun Mehta</strong> has not checked in for 2 days — no leave record on file.</div>
+              <div class="alert-time">Since Monday, 09 Jun</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot dot-warn"></div>
+            <div>
+              <div class="alert-text"><strong>Priya Nair</strong> has 2 carry-forward days expiring on 30 Jun.</div>
+              <div class="alert-time">19 days remaining</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot dot-warn"></div>
+            <div>
+              <div class="alert-text"><strong>Wednesday</strong> has only 3 of 8 team members available — consider rescheduling sprint demo.</div>
+              <div class="alert-time">Derived from leave calendar</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-dot dot-info"></div>
+            <div>
+              <div class="alert-text"><strong>Kavitha Suresh</strong> returns from maternity leave on 17 Jun. Onboarding sync recommended.</div>
+              <div class="alert-time">6 days from now</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  // ── DATA ─────────────────────────────────────────────────────────────────
+
+  const TEAM = [
+    { id: 1, name: 'Ananya Krishnan',  role: 'Frontend Eng',    initials: 'AK', color: '#E8F0EB', text: '#2D5A3D' },
+    { id: 2, name: 'Vikram Patel',     role: 'Backend Eng',     initials: 'VP', color: '#EBF2FA', text: '#1E4D7B' },
+    { id: 3, name: 'Sneha Rajan',      role: 'QA Engineer',     initials: 'SR', color: '#FDF0E3', text: '#C4701A' },
+    { id: 4, name: 'Arjun Mehta',      role: 'DevOps',          initials: 'AM', color: '#FCF0EE', text: '#B53A2F' },
+    { id: 5, name: 'Divya Menon',      role: 'Product',         initials: 'DM', color: '#F0ECF8', text: '#5A3E8C' },
+    { id: 6, name: 'Rohan Shetty',     role: 'Backend Eng',     initials: 'RS', color: '#E8F0EB', text: '#2D5A3D' },
+    { id: 7, name: 'Priya Nair',       role: 'Frontend Eng',    initials: 'PN', color: '#EBF2FA', text: '#1E4D7B' },
+    { id: 8, name: 'Kavitha Suresh',   role: 'Designer',        initials: 'KS', color: '#FDF0E3', text: '#C4701A' },
+  ];
+
+  // Status per member per day offset (0=Mon, 1=Tue, 2=Wed, 3=Thu, 4=Fri, 5=Sat, 6=Sun)
+  const STATUS_MAP = {
+    1: ['present','present','wfh','present','present','weekend','weekend'],
+    2: ['wfh','present','present','present','wfh','weekend','weekend'],
+    3: ['present','leave','leave','leave','present','weekend','weekend'],
+    4: ['absent','absent','absent','present','present','weekend','weekend'],
+    5: ['present','present','wfh','wfh','present','weekend','weekend'],
+    6: ['wfh','present','present','present','wfh','weekend','weekend'],
+    7: ['present','present','leave','leave','leave','weekend','weekend'],
+    8: ['leave','leave','leave','leave','leave','weekend','weekend'],
+  };
+
+  const STATUS_LABEL = {
+    present: 'Office',
+    wfh:     'WFH',
+    leave:   'Leave',
+    absent:  'Absent',
+    weekend: 'Off',
+  };
+
+  const APPROVALS = [
+    {
+      id: 'A1',
+      name: 'Sneha Rajan',
+      initials: 'SR',
+      color: '#FDF0E3',
+      text: '#C4701A',
+      type: 'Annual Leave',
+      typeTag: 'tag-leave',
+      range: 'Tue 10 Jun → Thu 12 Jun  (3 days)',
+      note: 'Family event out of town',
+    },
+    {
+      id: 'A2',
+      name: 'Priya Nair',
+      initials: 'PN',
+      color: '#EBF2FA',
+      text: '#1E4D7B',
+      type: 'Work From Home',
+      typeTag: 'tag-wfh',
+      range: 'Wed 11 Jun → Thu 12 Jun  (2 days)',
+      note: 'Doctor appointments — will be online',
+    },
+    {
+      id: 'A3',
+      name: 'Vikram Patel',
+      initials: 'VP',
+      color: '#EBF2FA',
+      text: '#1E4D7B',
+      type: 'Comp Off',
+      typeTag: 'tag-comp',
+      range: 'Fri 13 Jun  (1 day)',
+      note: 'Compensatory for weekend deployment',
+    },
+  ];
+
+  // ── STATE ─────────────────────────────────────────────────────────────────
+
+  let weekOffset = 0;
+  const approvalState = {}; // 'approved' | 'declined' | undefined
+
+  // ── HELPERS ───────────────────────────────────────────────────────────────
+
+  function getWeekDates(offset = 0) {
+    const now = new Date();
+    const day = now.getDay(); // 0=Sun
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1) + offset * 7);
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      days.push(d);
+    }
+    return days;
+  }
+
+  function fmt(d) {
+    return d.toLocaleDateString('en-IN', { weekday: 'short' });
+  }
+
+  function fmtDate(d) {
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  }
+
+  function isToday(d) {
+    const now = new Date();
+    return d.toDateString() === now.toDateString();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ── RENDER TIMELINE ───────────────────────────────────────────────────────
+
+  function renderTimeline() {
+    const days = getWeekDates(weekOffset);
+
+    // Week label
+    document.getElementById('weekLabel').textContent =
+      fmtDate(days[0]) + ' – ' + fmtDate(days[6]);
+
+    // Header
+    const header = document.getElementById('timelineHeader');
+    header.innerHTML = '<th>Team Member</th>' +
+      days.map((d, i) => {
+        const todayCls = isToday(d) ? 'today' : '';
+        const isWknd = i >= 5;
+        return `<th class="day-header ${todayCls}">
+          <span class="day-label">${fmt(d)}</span>
+          <span class="day-date">${fmtDate(d)}</span>
+        </th>`;
+      }).join('');
+
+    // Body
+    const tbody = document.getElementById('timelineBody');
+    tbody.innerHTML = TEAM.map(member => {
+      const statuses = STATUS_MAP[member.id];
+      const cells = days.map((d, i) => {
+        const status = statuses[i];
+        const todayCol = isToday(d) ? 'today-col' : '';
+        const blockCls = {
+          present: 'block-present',
+          wfh: 'block-wfh',
+          leave: 'block-leave',
+          absent: 'block-absent',
+          weekend: 'block-weekend',
+        }[status] || 'block-empty';
+
+        const label = STATUS_LABEL[status] || '—';
+        const tooltip = `${member.name}: ${label} · ${fmtDate(d)}`;
+
+        return `<td class="day-cell ${todayCol}">
+          <div class="tooltip-wrap">
+            <div class="day-block ${blockCls}">${label}</div>
+            <div class="tooltip">${tooltip}</div>
+          </div>
+        </td>`;
+      }).join('');
+
+      return `<tr class="timeline-row">
+        <td class="member-cell">
+          <div class="member-info">
+            <div class="member-avatar" style="background:${member.color};color:${member.text}">${member.initials}</div>
+            <div>
+              <div class="member-name">${member.name.split(' ')[0]}</div>
+              <div class="member-role">${member.role}</div>
+            </div>
+          </div>
+        </td>
+        ${cells}
+      </tr>`;
+    }).join('');
+
+    // Coverage bars
+    renderCoverage(days);
+
+    // Stats
+    updateStats();
+  }
+
+  function renderCoverage(days) {
+    const row = document.getElementById('coverageRow');
+    row.innerHTML = days.map((d, i) => {
+      const statuses = TEAM.map(m => STATUS_MAP[m.id][i]);
+      const available = statuses.filter(s => s === 'present' || s === 'wfh').length;
+      const total = TEAM.length;
+      const pct = i >= 5 ? 0 : Math.round((available / total) * 100);
+      const cls = pct >= 75 ? 'cov-high' : pct >= 50 ? 'cov-mid' : 'cov-low';
+      const isEmpty = i >= 5;
+      return `<div class="coverage-day">
+        <div class="coverage-bar-wrap">
+          <div class="coverage-fill ${cls}" style="width:${isEmpty ? 0 : pct}%"></div>
+        </div>
+        <div class="coverage-pct">${isEmpty ? '—' : pct + '%'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    const days = getWeekDates(weekOffset);
+    const todayIdx = days.findIndex(d => isToday(d));
+    if (todayIdx === -1 || todayIdx >= 5) {
+      document.getElementById('presentCount').textContent = '—';
+      document.getElementById('presentSub').textContent = 'Not a work day';
+      document.getElementById('leaveCount').textContent = '—';
+      document.getElementById('leaveSub').textContent = '';
+      return;
+    }
+    const statuses = TEAM.map(m => STATUS_MAP[m.id][todayIdx]);
+    const present = statuses.filter(s => s === 'present' || s === 'wfh').length;
+    const onLeave = statuses.filter(s => s === 'leave').length;
+    const absent = statuses.filter(s => s === 'absent').length;
+    document.getElementById('presentCount').textContent = present;
+    document.getElementById('presentSub').textContent = `${present} of 8 available today`;
+    document.getElementById('leaveCount').textContent = onLeave + absent;
+    document.getElementById('leaveSub').textContent =
+      absent > 0 ? `${absent} unaccounted absence` : 'Approved leave';
+  }
+
+  function changeWeek(dir) {
+    weekOffset += dir;
+    renderTimeline();
+  }
+
+  // ── RENDER APPROVALS ──────────────────────────────────────────────────────
+
+  function renderApprovals() {
+    const list = document.getElementById('approvalList');
+    list.innerHTML = APPROVALS.map(a => buildApprovalCard(a)).join('');
+  }
+
+  function buildApprovalCard(a) {
+    const state = approvalState[a.id];
+    const actionsHTML = state === 'approved'
+      ? `<div class="approved-badge fade-in">&#10003; Approved — Priya notified</div>`
+      : state === 'declined'
+      ? `<div class="declined-badge fade-in">&#10005; Declined — Requester notified</div>`
+      : `<div class="approval-actions">
+           <button class="btn-approve" onclick="handleApproval('${a.id}','approved','${a.name}')">Approve</button>
+           <button class="btn-decline" onclick="handleApproval('${a.id}','declined','${a.name}')">Decline</button>
+           <button class="btn-view" onclick="showToast('Opening full request for ${a.name}...')">View</button>
+         </div>`;
+
+    return `<div class="approval-item" id="card-${a.id}">
+      <div class="approval-top">
+        <div class="approval-avatar" style="background:${a.color};color:${a.text}">${a.initials}</div>
+        <div>
+          <div class="approval-name">${a.name}</div>
+          <div class="approval-meta">${a.role || ''}</div>
+        </div>
+        <div class="approval-type">
+          <span class="tag ${a.typeTag}">${a.type}</span>
+        </div>
+      </div>
+      <div class="approval-range">${a.range}</div>
+      ${actionsHTML}
+    </div>`;
+  }
+
+  function handleApproval(id, action, name) {
+    approvalState[id] = action;
+    const card = document.getElementById('card-' + id);
+    const approval = APPROVALS.find(a => a.id === id);
+    card.innerHTML = buildApprovalCard(approval);
+    const msg = action === 'approved'
+      ? `&#10003; Approved — ${name.split(' ')[0]} has been notified`
+      : `&#10005; Declined — ${name.split(' ')[0]} has been notified`;
+    showToast(msg);
+  }
+
+  // ── DATE DISPLAY ──────────────────────────────────────────────────────────
+
+  function setCurrentDate() {
+    const now = new Date();
+    document.getElementById('currentDate').textContent =
+      now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+
+  setCurrentDate();
+  renderTimeline();
+  renderApprovals();
+</script>
+</body>
+</html>
